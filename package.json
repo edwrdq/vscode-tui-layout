@@ -1,0 +1,25 @@
+{
+  "name": "tui-layout",
+  "displayName": "TUI Layout",
+  "description": "system24-style boxed panels with labels on the border, for any VS Code color theme",
+  "version": "0.0.1",
+  "publisher": "edwrdq",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/edwrdq/vscode-tui-layout.git" },
+  "engines": { "vscode": "^1.133.0" },
+  "categories": ["Other"],
+  "keywords": ["tui", "system24", "layout", "css", "borders"],
+  "extensionKind": ["ui"],
+  "extensionDependencies": ["subframe7536.custom-ui-style"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "tuiLayout.enable", "title": "Enable TUI layout" },
+      { "command": "tuiLayout.disable", "title": "Disable TUI layout" }
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "npx --yes @vscode/vsce package"
+  }
+}

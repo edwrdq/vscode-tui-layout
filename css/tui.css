@@ -1,0 +1,117 @@
+/*
+ * TUI box layout for VS Code.
+ *
+ * Panel, border and label treatment from Thundergopher (frontend/src/app.css),
+ * which follows system24 by refact0r (MIT, see THIRD_PARTY_LICENSES).
+ * Sits on top of VS Code's `workbench.experimental.modernUI` layout, which
+ * makes the workbench itself reserve room for margins around each part.
+ *
+ * Custom UI Style loads this file before the workbench stylesheet, so a rule
+ * here only wins with more specificity (or !important) than the original.
+ */
+
+/* Settings. On .monaco-workbench because that is where VS Code defines its
+   --vscode-* theme variables; on :root they would resolve to nothing. */
+.monaco-workbench {
+    --tui-font: 'DM Mono', ui-monospace, monospace;
+    --tui-gap: 12px;
+    --tui-border-width: 2px;
+    --tui-radius: 0px;
+    --tui-accent: var(--vscode-textLink-foreground);
+
+    /* derived from the theme */
+    --tui-border: color-mix(in srgb, var(--vscode-foreground) 45%, var(--vscode-sideBar-background));
+    --tui-border-hover: color-mix(in srgb, var(--vscode-foreground) 75%, var(--vscode-sideBar-background));
+    --tui-label: var(--tui-border);
+    --tui-label-weight: 500;
+    --tui-transition: 0.2s ease;
+}
+
+/* __FONT_FACES__ (filled in by the extension: DM Mono, bundled) */
+
+/* ---------- box: sidebar ---------- */
+
+/* 4px is the margin VS Code keeps on the neighbouring part, so the visible
+   distance between two boxes comes out as --tui-gap. */
+.monaco-workbench.floating-panels.style-override .part.sidebar {
+    --tui-mx: calc(var(--tui-gap) - 4px);
+    --tui-mt: calc(var(--tui-gap) + 2px);
+    --tui-mb: calc(var(--tui-gap) / 2);
+    position: relative;
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--tui-mx)) !important;
+    height: calc(100% - var(--tui-mt) - var(--tui-mb)) !important;
+    margin: var(--tui-mt) var(--tui-mx) var(--tui-mb) !important;
+    padding-top: 8px;
+    overflow: visible !important;
+    border: var(--tui-border-width) solid var(--tui-border) !important;
+    border-radius: var(--tui-radius) !important;
+    outline: none !important;
+    font-family: var(--tui-font);
+    font-weight: 300;
+    letter-spacing: -0.05ch;
+    transition: border-color var(--tui-transition);
+}
+
+/* The workbench writes a pixel width here that is a few px too wide for the
+   box; everything below it is sized in percent. Its height is left alone. */
+.monaco-workbench.floating-panels.style-override .part.sidebar > .content {
+    width: 100% !important;
+    overflow: hidden;
+}
+
+/* ---------- label: the part's own title, moved onto the border ---------- */
+
+.monaco-workbench.floating-panels.style-override .part.sidebar > .title {
+    position: absolute;
+    z-index: 10;
+    top: calc(var(--tui-border-width) / -2);
+    left: 8px;
+    right: 8px;
+    height: 0;
+    padding: 0;
+    overflow: visible;
+    align-items: center;
+}
+
+.monaco-workbench.floating-panels.style-override .part.sidebar > .title > .title-label {
+    flex: 0 1 auto;
+    padding: 0 4px;
+    line-height: 18px;
+    background: var(--vscode-sideBar-background);
+}
+
+.monaco-workbench.floating-panels.style-override .part.sidebar > .title > .title-label h2 {
+    font-size: 14px;
+    font-weight: var(--tui-label-weight);
+    line-height: 18px;
+    color: var(--tui-label) !important;
+    text-transform: lowercase !important;
+    transition: color var(--tui-transition);
+}
+
+.monaco-workbench.floating-panels.style-override .part.sidebar > .title > .title-actions {
+    flex: 0 0 auto;
+    margin-left: auto;
+    height: 18px;
+    padding: 0;
+    background: var(--vscode-sideBar-background);
+}
+
+/* ---------- hover and focus ---------- */
+
+.monaco-workbench.floating-panels.style-override .part.sidebar:hover {
+    border-color: var(--tui-border-hover) !important;
+}
+
+.monaco-workbench.floating-panels.style-override .part.sidebar:hover > .title > .title-label h2 {
+    color: var(--tui-border-hover) !important;
+}
+
+.monaco-workbench.floating-panels.style-override .part.sidebar:focus-within {
+    border-color: var(--tui-accent) !important;
+}
+
+.monaco-workbench.floating-panels.style-override .part.sidebar:focus-within > .title > .title-label h2 {
+    color: var(--tui-accent) !important;
+}
