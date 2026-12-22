@@ -17,52 +17,123 @@
     --tui-gap: 12px;
     --tui-border-width: 2px;
     --tui-radius: 0px;
-    --tui-accent: var(--vscode-textLink-foreground);
+    --tui-accent: var(--vscode-foreground);
 
     /* derived from the theme */
     --tui-border: color-mix(in srgb, var(--vscode-foreground) 45%, var(--vscode-sideBar-background));
-    --tui-border-hover: color-mix(in srgb, var(--vscode-foreground) 75%, var(--vscode-sideBar-background));
+    --tui-border-hover: color-mix(in srgb, var(--vscode-foreground) 62%, var(--vscode-sideBar-background));
     --tui-label: var(--tui-border);
     --tui-label-weight: 500;
     --tui-transition: 0.2s ease;
+    --tui-gutter: var(--vscode-titleBar-activeBackground);
 }
 
 /* __FONT_FACES__ (filled in by the extension: DM Mono, bundled) */
 
-/* ---------- box: sidebar ---------- */
+/* ---------- base: font, square corners, gutter ---------- */
 
-/* 4px is the margin VS Code keeps on the neighbouring part, so the visible
-   distance between two boxes comes out as --tui-gap. */
-.monaco-workbench.floating-panels.style-override .part.sidebar {
-    --tui-mx: calc(var(--tui-gap) - 4px);
-    --tui-mt: calc(var(--tui-gap) + 2px);
-    --tui-mb: calc(var(--tui-gap) / 2);
+.monaco-workbench.floating-panels.style-override {
+    font-family: var(--tui-font) !important;
+    font-weight: 300;
+    letter-spacing: -0.05ch;
+    --vscode-chat-font-family: var(--tui-font) !important;
+    --vscode-cornerRadius-xSmall: var(--tui-radius) !important;
+    --vscode-cornerRadius-small: var(--tui-radius) !important;
+    --vscode-cornerRadius-medium: var(--tui-radius) !important;
+    --vscode-cornerRadius-large: var(--tui-radius) !important;
+    --vscode-cornerRadius-xLarge: var(--tui-radius) !important;
+}
+
+/* Editors and the terminal place glyphs by measured width. */
+.monaco-workbench.floating-panels.style-override :is(.monaco-editor, .xterm) {
+    letter-spacing: normal;
+}
+
+.monaco-workbench.floating-panels.style-override,
+.monaco-workbench.floating-panels.style-override > .monaco-grid-view,
+.monaco-workbench.floating-panels.style-override .part:is(.titlebar, .activitybar, .statusbar) {
+    background-color: var(--tui-gutter) !important;
+}
+
+.monaco-workbench.floating-panels.style-override .part.statusbar {
+    box-shadow: none !important;
+}
+
+/* Drag handles still work, without the dots. */
+.monaco-workbench.floating-panels.style-override .monaco-sash::after {
+    content: none !important;
+}
+
+/* ---------- boxes ---------- */
+
+/*
+ * The workbench gives each part a slot and sizes its content for its own
+ * margins (4px, 2px towards the right and bottom, 8px at the window edge) and
+ * a 1px border. The editor keeps exactly that width, so nothing in it is cut;
+ * the side bars give up the rest of the gap.
+ */
+.monaco-workbench.floating-panels.style-override .part:is(.sidebar, .auxiliarybar) {
+    --tui-ml: calc(var(--tui-gap) - 4px);
+    --tui-mr: calc(var(--tui-gap) - 4px);
+}
+
+.monaco-workbench.floating-panels.style-override .part:is(.sidebar, .auxiliarybar).right {
+    --tui-ml: var(--tui-gap);
+}
+
+.monaco-workbench.floating-panels.style-override .part:is(.editor, .panel) {
+    --tui-ml: 4px;
+    --tui-mr: calc(4px - 2 * var(--tui-border-width));
+}
+
+.monaco-workbench.floating-panels.style-override .part:is(.floating-editor-outer-left, .panel.floating-part-outer-left) {
+    --tui-ml: 8px;
+}
+
+.monaco-workbench.floating-panels.style-override .part:is(.floating-editor-outer-right, .panel.floating-part-outer-right) {
+    --tui-mr: calc(10px - 2 * var(--tui-border-width));
+}
+
+.monaco-workbench.floating-panels.style-override .part.panel.right {
+    --tui-ml: var(--tui-gap);
+}
+
+.monaco-workbench.floating-panels.style-override .part:is(.sidebar, .auxiliarybar, .panel, .editor:not(.modal-editor-part)) {
+    --tui-mt: 10px;
+    --tui-mb: 4px;
     position: relative;
     box-sizing: border-box;
-    width: calc(100% - 2 * var(--tui-mx)) !important;
+    width: calc(100% - var(--tui-ml) - var(--tui-mr)) !important;
     height: calc(100% - var(--tui-mt) - var(--tui-mb)) !important;
-    margin: var(--tui-mt) var(--tui-mx) var(--tui-mb) !important;
+    margin: var(--tui-mt) var(--tui-mr) var(--tui-mb) var(--tui-ml) !important;
     padding-top: 8px;
     overflow: visible !important;
     border: var(--tui-border-width) solid var(--tui-border) !important;
     border-radius: var(--tui-radius) !important;
     outline: none !important;
-    font-family: var(--tui-font);
-    font-weight: 300;
-    letter-spacing: -0.05ch;
     transition: border-color var(--tui-transition);
+}
+
+.monaco-workbench.floating-panels.style-override .part.panel.bottom {
+    --tui-mt: var(--tui-gap);
+}
+
+/* The panel below brings the gap. */
+.monaco-workbench.floating-panels.style-override.panel-position-bottom:not(.nopanel) .part.editor:not(.modal-editor-part),
+.monaco-workbench.floating-panels.style-override .part.panel.top {
+    --tui-mb: 0px;
 }
 
 /* The workbench writes a pixel width here that is a few px too wide for the
    box; everything below it is sized in percent. Its height is left alone. */
-.monaco-workbench.floating-panels.style-override .part.sidebar > .content {
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .content {
     width: 100% !important;
     overflow: hidden;
 }
 
-/* ---------- label: the part's own title, moved onto the border ---------- */
+/* ---------- labels: the part's own title, moved onto the border ---------- */
 
-.monaco-workbench.floating-panels.style-override .part.sidebar > .title {
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title {
     position: absolute;
     z-index: 10;
     top: calc(var(--tui-border-width) / -2);
@@ -70,18 +141,27 @@
     right: 8px;
     height: 0;
     padding: 0;
+    border: none !important;
     overflow: visible;
     align-items: center;
 }
 
-.monaco-workbench.floating-panels.style-override .part.sidebar > .title > .title-label {
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) {
+    --tui-part-bg: var(--vscode-sideBar-background);
+}
+
+.monaco-workbench.floating-panels.style-override .part.panel {
+    --tui-part-bg: var(--vscode-panel-background);
+}
+
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title > .title-label {
     flex: 0 1 auto;
     padding: 0 4px;
     line-height: 18px;
-    background: var(--vscode-sideBar-background);
+    background: var(--tui-part-bg);
 }
 
-.monaco-workbench.floating-panels.style-override .part.sidebar > .title > .title-label h2 {
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title > .title-label h2 {
     font-size: 14px;
     font-weight: var(--tui-label-weight);
     line-height: 18px;
@@ -90,28 +170,124 @@
     transition: color var(--tui-transition);
 }
 
-.monaco-workbench.floating-panels.style-override .part.sidebar > .title > .title-actions {
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title > :is(.title-actions, .global-actions) {
     flex: 0 0 auto;
-    margin-left: auto;
     height: 18px;
     padding: 0;
-    background: var(--vscode-sideBar-background);
+    background: var(--tui-part-bg);
+}
+
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title > .title-actions {
+    margin-left: auto;
+}
+
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title :is(.title-actions, .global-actions) :is(.monaco-toolbar, .monaco-action-bar, .actions-container) {
+    height: 18px;
+}
+
+/* Terminal and chat have tabs instead of one title: every tab is a label. */
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title > .composite-bar-container {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 18px;
+    background: var(--tui-part-bg);
+}
+
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title .composite-bar :is(.monaco-action-bar, .actions-container) {
+    height: 18px;
+}
+
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title .composite-bar .action-item {
+    height: 18px;
+    min-height: 18px !important;
+    max-height: 18px !important;
+    padding: 0 4px;
+    border: none !important;
+}
+
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title .composite-bar .action-item .action-label {
+    height: 18px;
+    padding: 0;
+    font-size: 14px !important;
+    font-weight: var(--tui-label-weight) !important;
+    line-height: 18px;
+    color: var(--tui-label) !important;
+    text-transform: lowercase !important;
+}
+
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title .composite-bar .action-item:is(.checked, :hover) .action-label {
+    color: var(--tui-border-hover) !important;
+}
+
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel) > .title .composite-bar .active-item-indicator {
+    display: none !important;
+}
+
+/* ---------- editor ---------- */
+
+.monaco-workbench.floating-panels.style-override .part.editor:not(.modal-editor-part) {
+    padding-top: 6px;
+    background: var(--vscode-editor-background);
+}
+
+.monaco-workbench.floating-panels.style-override .part.editor:not(.modal-editor-part)::before {
+    content: 'editor';
+    position: absolute;
+    z-index: 11;
+    top: calc(-9px - var(--tui-border-width) / 2);
+    left: 8px;
+    padding: 0 4px;
+    font-size: 14px;
+    font-weight: var(--tui-label-weight);
+    line-height: 18px;
+    color: var(--tui-label);
+    background: var(--vscode-editor-background);
+    transition: color var(--tui-transition);
+}
+
+.monaco-workbench.floating-panels.style-override .part.editor:not(.modal-editor-part) > .content {
+    height: 100% !important;
+    border-radius: 0;
+}
+
+/* The tab row gives up 12px of its 32px and the breadcrumbs 2px of 22px. That
+   pays for the label, so the code area below keeps its full height. */
+.monaco-workbench.floating-panels.style-override .part.editor:not(.modal-editor-part) .editor-group-container > .title.tabs {
+    --editor-group-tab-height: 20px !important;
+}
+
+.monaco-workbench.floating-panels.style-override .part.editor:not(.modal-editor-part) .tabs-and-actions-container:not(.wrapping) :is(.tabs-container, .tabs-container > .tab) {
+    height: 20px !important;
+    min-height: 20px !important;
+    border-block: none !important;
+}
+
+.monaco-workbench.floating-panels.style-override .part.editor:not(.modal-editor-part) .tabs-and-actions-container:not(.wrapping) :is(.editor-actions, .tabs-container > .tabs-bar-add-tab) {
+    height: 20px !important;
+}
+
+.monaco-workbench.floating-panels.style-override .part.editor:not(.modal-editor-part) .breadcrumbs-below-tabs .breadcrumbs-control,
+.monaco-workbench.floating-panels.style-override .part.editor:not(.modal-editor-part) .breadcrumbs-below-tabs {
+    height: 20px !important;
 }
 
 /* ---------- hover and focus ---------- */
 
-.monaco-workbench.floating-panels.style-override .part.sidebar:hover {
+.monaco-workbench.floating-panels.style-override .part:is(.sidebar, .auxiliarybar, .panel, .editor:not(.modal-editor-part)):hover {
     border-color: var(--tui-border-hover) !important;
 }
 
-.monaco-workbench.floating-panels.style-override .part.sidebar:hover > .title > .title-label h2 {
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel):hover > .title > .title-label h2,
+.monaco-workbench.floating-panels.style-override .part.editor:hover::before {
     color: var(--tui-border-hover) !important;
 }
 
-.monaco-workbench.floating-panels.style-override .part.sidebar:focus-within {
+.monaco-workbench.floating-panels.style-override .part:is(.sidebar, .auxiliarybar, .panel, .editor:not(.modal-editor-part)):focus-within {
     border-color: var(--tui-accent) !important;
 }
 
-.monaco-workbench.floating-panels.style-override .part.sidebar:focus-within > .title > .title-label h2 {
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel):focus-within > .title > .title-label h2,
+.monaco-workbench.floating-panels.style-override .part.pane-composite-part:is(.sidebar, .auxiliarybar, .panel):focus-within > .title .composite-bar .action-item.checked .action-label,
+.monaco-workbench.floating-panels.style-override .part.editor:focus-within::before {
     color: var(--tui-accent) !important;
 }

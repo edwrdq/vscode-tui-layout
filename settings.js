@@ -4,6 +4,10 @@
 const IMPORTS = 'custom-ui-style.external.imports';
 const MODERN_UI = 'workbench.experimental.modernUI';
 
+// Small inputs that set their font from a setting, out of reach for CSS.
+const FONT = "'DM Mono', monospace";
+const FONT_KEYS = ['scm.inputFontFamily', 'chat.fontFamily', 'chat.editor.fontFamily'];
+
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Values to write on enable. `get(key)` returns the user value or undefined. */
@@ -12,6 +16,8 @@ function planEnable(get, importUrl) {
     const list = Array.isArray(imports) ? imports : [];
     return [
         { key: MODERN_UI, before: get(MODERN_UI), after: true },
+        // A font the user picked stays.
+        ...FONT_KEYS.filter((key) => get(key) === undefined).map((key) => ({ key, after: FONT })),
         { key: IMPORTS, before: imports, after: list.includes(importUrl) ? list : [...list, importUrl] },
     ];
 }

@@ -23,3 +23,8 @@ test('later edits by the user survive', () => {
     assert.deepStrictEqual(run({}, (s) => s[IMPORTS].push('file:///new.css')), { [IMPORTS]: ['file:///new.css'] });
     assert.deepStrictEqual(run({}, (s) => (s[MODERN_UI] = false)), { [MODERN_UI]: false });
 });
+test('a font the user picked is left alone', () => {
+    const plan = planEnable((k) => (k === 'chat.fontFamily' ? 'Iosevka' : undefined), URL);
+    assert.ok(!plan.some((p) => p.key === 'chat.fontFamily'));
+    assert.ok(plan.some((p) => p.key === 'scm.inputFontFamily'));
+});
