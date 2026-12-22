@@ -25,7 +25,7 @@
     --tui-label: var(--tui-border);
     --tui-label-weight: 500;
     --tui-transition: 0.2s ease;
-    --tui-gutter: var(--vscode-titleBar-activeBackground);
+    --tui-gutter: color-mix(in srgb, var(--vscode-foreground) 16%, var(--vscode-sideBar-background));
 }
 
 /* __FONT_FACES__ (filled in by the extension: DM Mono, bundled) */

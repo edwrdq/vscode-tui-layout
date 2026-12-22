@@ -2,6 +2,8 @@
 
 system24-style boxes for VS Code: bordered panels, gaps, lowercase labels sitting on the border. It is a layout, not a color theme; every color comes from the theme you have installed.
 
+> **Before you install:** this works by patching VS Code's own files through Custom UI Style. If your user can't write to them (normal for Linux packages), you need to run one `sudo chown` command, see [Install](#install). Tested on Linux only, with VS Code 1.133.0.
+
 ![editor focused](docs/editor.png)
 
 | terminal focused | light theme |
@@ -15,7 +17,7 @@ system24-style boxes for VS Code: bordered panels, gaps, lowercase labels sittin
 
 ## Install
 
-1. Install the `.vsix` from the [releases](https://github.com/edwrdq/vscode-tui-layout/releases): `code --install-extension tui-layout-0.1.0.vsix`. This also installs [Custom UI Style](https://github.com/subframe7536/vscode-custom-ui-style), which does the CSS injection.
+1. Install "TUI Layout" from the Marketplace, or the `.vsix` from the [releases](https://github.com/edwrdq/vscode-tui-layout/releases). This also installs [Custom UI Style](https://github.com/subframe7536/vscode-custom-ui-style), which does the CSS injection.
 2. Run "Enable TUI layout" and restart VS Code.
 
 Custom UI Style patches VS Code's own files, so your user needs write access to them. If you don't have it, Enable changes nothing and shows you the command. For the Arch package that is:
@@ -46,14 +48,12 @@ The variables are at the top of [css/tui.css](css/tui.css). Override them in `se
 "custom-ui-style.stylesheet": {
   ".monaco-workbench": {
     "--tui-accent": "var(--vscode-textLink-foreground)",
-    "--tui-gutter": "color-mix(in srgb, var(--vscode-foreground) 16%, var(--vscode-sideBar-background))"
+    "--tui-gutter": "var(--vscode-titleBar-activeBackground)"
   }
 }
 ```
 
-That `--tui-gutter` gives lighter gaps, like Thundergopher:
-
-![lighter gaps](docs/gaps.png)
+That `--tui-gutter` makes the gaps the same color as the title bar instead of lighter.
 
 ## Limits
 
